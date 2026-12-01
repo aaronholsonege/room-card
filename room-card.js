@@ -11,7 +11,7 @@
  * See README.md for every option. Needs custom-card-features.
  */
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -343,6 +343,7 @@ class RoomCard extends HTMLElement {
 
   _occupancyEntity() {
     const c = this._config;
+    if (c.occupancy_entity === "none" || c.occupancy_entity === false) return undefined;
     if (c.occupancy_entity) return c.occupancy_entity;
     const hass = this._hass;
     const magic = `binary_sensor.magic_areas_presence_tracking_${c.area}_area_state`;
@@ -356,6 +357,7 @@ class RoomCard extends HTMLElement {
 
   _climateEntity() {
     const c = this._config;
+    if (c.climate_entity === "none" || c.climate_entity === false) return undefined;
     if (c.climate_entity) return c.climate_entity;
     return areaEntityIds(this._hass, c.area).find((id) => id.startsWith("climate."));
   }

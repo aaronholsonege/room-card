@@ -46,9 +46,9 @@ buttons:
 | `icon` | Area icon | |
 | `buttons` | none | See below |
 | `sensors` | Area's temperature and humidity | Entities shown under the name, joined with `·` |
-| `occupancy_entity` | Found in the area | A Magic Areas presence sensor, else an occupancy/presence binary sensor |
+| `occupancy_entity` | Found in the area | A Magic Areas presence sensor, else an occupancy/presence binary sensor. `none` turns the tint off |
 | `occupancy_color` | `green` | Icon colour while occupied |
-| `climate_entity` | The area's thermostat | A `climate` entity (uses what it's doing now), or any entity whose state is `heating`, `cooling` or `fan` |
+| `climate_entity` | The area's thermostat | A `climate` entity (uses what it's doing now), or any entity whose state is `heating`, `cooling` or `fan`. `none` turns the outline off |
 | `alert_classes` | `[door]` | Binary sensor classes that show a badge when on |
 | `navigation_path` | `#<area>` | Where a tap goes |
 | `tap_action` | Navigate to `navigation_path` | Replaces the tap entirely |
