@@ -1,29 +1,20 @@
 # Room Card
 
 A Home Assistant dashboard card for a room: the built-in **area card** in compact
-mode with a scrolling row of round buttons underneath, styled from one place.
+mode with a scrolling row of round buttons underneath. Everything can be set up
+in the visual editor.
 
-You list a room's devices; the card works out how each button looks and behaves:
-
-| Device | Icon | When active | Tap | Hold |
-|---|---|---|---|---|
-| Light, switch, anything that toggles | Its own icon (or one you set) | Orange | Toggle | Details |
-| Fan | Fan / fan-off | Green and spinning | Toggle | — |
-| Media player | TV off / play / pause / on | Green | Details | — |
-
-It also adds:
-
-- Temperature and humidity, and door alerts (from the area card)
-- A green tint when the room is occupied (a Magic Areas presence sensor by default)
-- A coloured outline while the house is heating, cooling or running the fan
+- Each button's icon, colour and tap behaviour come from the entity's type,
+  and any of them can be overridden per button
+- Shows the area's temperature and humidity, or any sensors you choose
+- Tints the room icon while the room is occupied
+- Outlines the card while the room is heating, cooling or running the fan
+- Shows a badge when a door (or other alert sensor) in the room is open
 - Tapping the card opens the room's pop-up (`#living-room` for `living_room`)
 
 ## Requirements
 
-Install these from the Marketplace first:
-
-- [custom-card-features](https://github.com/Nerwyn/custom-card-features) (the button row)
-- [card-mod](https://github.com/thomasloven/lovelace-card-mod) (occupancy tint and outline)
+- [custom-card-features](https://github.com/Nerwyn/custom-card-features), for the button row
 
 ## Install
 
@@ -33,40 +24,70 @@ Install these from the Marketplace first:
 
 ## Use
 
+Add a card, choose **Room card**, pick the area and add buttons. Or in YAML:
+
 ```yaml
 type: custom:room-card
 area: living_room
 buttons:
-  - entity: light.living_room_lamps
-    icon: mdi:lamps
-  - entity: light.living_room_accent_lights
-    icon: mdi:led-strip-variant
-    icon_off: mdi:led-strip-variant-off
+  - light.living_room_lamps
   - fan.living_room_fan
-  - media_player.living_room_media_center
-  - entity: light.living_room_lights
-    icon: mdi:light-recessed
+  - media_player.living_room_tv
+  - entity: cover.living_room_shades
+  - entity: camera.front_door_last_visitor
 ```
 
-A button can be just an entity ID, or an object with any of:
+### Card options
 
-| Option | Meaning |
-|---|---|
-| `entity` | The entity (required) |
-| `icon` | Icon to show |
-| `icon_off` | Icon when off (with `icon`, switches between the two) |
-| `tap_action` / `hold_action` | Replace the default actions |
-| `styles` | Replace the default button CSS |
+| Option | Default | |
+|---|---|---|
+| `area` | — | Required |
+| `name` | Area name | |
+| `icon` | Area icon | |
+| `buttons` | none | See below |
+| `sensors` | Area's temperature and humidity | Entities shown under the name, joined with `·` |
+| `occupancy_entity` | Found in the area | A Magic Areas presence sensor, else an occupancy/presence binary sensor |
+| `occupancy_color` | `green` | Icon colour while occupied |
+| `climate_entity` | The area's thermostat | A `climate` entity (uses what it's doing now), or any entity whose state is `heating`, `cooling` or `fan` |
+| `alert_classes` | `[door]` | Binary sensor classes that show a badge when on |
+| `navigation_path` | `#<area>` | Where a tap goes |
+| `tap_action` | Navigate to `navigation_path` | Replaces the tap entirely |
 
-Card options:
+Any other option, such as `grid_options` or `exclude_entities`, is passed to the
+area card.
 
-| Option | Default |
-|---|---|
-| `area` | Required |
-| `buttons` | No button row |
-| `popup` | `#` + area with `_` replaced by `-` |
-| `presence_entity` | `binary_sensor.magic_areas_presence_tracking_<area>_area_state` |
-| `hvac_entity` | `sensor.hvac_mode` (states `heating`, `cooling`, `fan`) |
+### Button options
 
-Any other option, such as `grid_options`, `alert_classes`, `sensor_classes` or
-`tap_action`, is passed straight to the area card and overrides the defaults.
+A button can be just an entity ID, or:
+
+| Option | Default | |
+|---|---|---|
+| `entity` | — | Required |
+| `preset` | From the entity's type | `toggle`, `fan`, `media`, `cover`, `lock`, `picture` or `status` |
+| `icon` | Preset's icon | |
+| `icon_off` | — | With `icon`: shown while inactive |
+| `color` | Preset's colour | Colour while active, e.g. `orange` or `#ff9800` |
+| `hide_when_inactive` | `false` | Hide the button unless active |
+| `tap_action`, `hold_action`, `double_tap_action` | Preset's | Standard Home Assistant actions |
+| `styles` | — | Replace the button's CSS entirely (custom-card-features templates) |
+
+### Presets
+
+| Preset | Used for | Active when | Icon | Tap | Hold |
+|---|---|---|---|---|---|
+| `toggle` | lights, switches, anything else | on | Entity's icon | Toggle | Details |
+| `fan` | fans | on (spins) | Fan / fan off | Toggle | Details |
+| `media` | media players | on, playing, paused | TV off / play / pause / on | Details | — |
+| `cover` | covers | Shades: lowered. Garage, doors: open | Garage, shade, door or shutter | Details | — |
+| `lock` | locks | unlocked (red) | Lock / unlocked | Details | — |
+| `picture` | cameras, images, people | — | The entity's picture | Details | — |
+| `status` | sensors, binary sensors | on, open, home, detected | Entity's icon | Details | — |
+
+A switch that runs a fan can use `preset: fan` to get the spinning icon.
+
+## Upgrading from 0.1
+
+`presence_entity`, `hvac_entity` and `popup` still work; they are now
+`occupancy_entity`, `climate_entity` and `navigation_path`. card-mod is no longer
+needed. The defaults for occupancy and heating/cooling are now found from the
+area instead of fixed entity names.

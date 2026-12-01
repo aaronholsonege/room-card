@@ -143,6 +143,9 @@ function buttonStyles(preset, color, hideWhenInactive) {
 }
 ha-icon {
   --mdc-icon-size: calc(var(--feature-height) - 8px);
+  /* the icon only reserves space; the picture replaces it */
+  color: transparent;
+  --icon-primary-color: transparent;
 }
 ha-icon:after {
   content: '';
