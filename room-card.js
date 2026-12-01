@@ -11,7 +11,7 @@
  * See README.md for every option. Needs custom-card-features.
  */
 
-const VERSION = "0.2.1";
+const VERSION = "0.2.2";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -98,7 +98,28 @@ const DEFAULT_COLOR = {
   picture: undefined,
 };
 
-const ENTITY_ICON = `{{ state_attr(config.entity, 'icon') or '' }}`;
+// Shown when an entity has no icon of its own (for example while unavailable).
+const DOMAIN_ICONS = {
+  light: "mdi:lightbulb",
+  switch: "mdi:toggle-switch-variant",
+  input_boolean: "mdi:toggle-switch-variant",
+  binary_sensor: "mdi:radiobox-marked",
+  sensor: "mdi:eye",
+  camera: "mdi:cctv",
+  image: "mdi:image",
+  person: "mdi:account-circle",
+  script: "mdi:script-text",
+  scene: "mdi:palette",
+  automation: "mdi:robot",
+  vacuum: "mdi:robot-vacuum",
+  climate: "mdi:thermostat",
+  valve: "mdi:valve",
+  siren: "mdi:bullhorn",
+  humidifier: "mdi:air-humidifier",
+  water_heater: "mdi:water-boiler",
+};
+
+const ENTITY_ICON = `{{ state_attr(config.entity, 'icon') or '__FALLBACK__' }}`;
 
 const DEFAULT_ICON = {
   toggle: ENTITY_ICON,
@@ -118,7 +139,7 @@ const DEFAULT_ICON = {
     "{% elif dc in ['door', 'gate'] %}{{ 'mdi:door-open' if open else 'mdi:door-closed' }}" +
     "{% else %}{{ 'mdi:window-shutter-open' if open else 'mdi:window-shutter' }}{% endif %}",
   lock: `{{ 'mdi:lock' if is_state(config.entity, 'locked') else 'mdi:lock-open-variant' }}`,
-  picture: "{{ state_attr(config.entity, 'icon') or 'mdi:account-circle' }}",
+  picture: ENTITY_ICON,
 };
 
 const DEFAULT_TAP = {
@@ -204,7 +225,8 @@ function buildButton(spec) {
   } else if (b.icon) {
     button.icon = b.icon;
   } else {
-    button.icon = DEFAULT_ICON[preset];
+    const fallback = DOMAIN_ICONS[entity.split(".")[0]] || "mdi:circle-outline";
+    button.icon = DEFAULT_ICON[preset].replace("__FALLBACK__", fallback);
   }
 
   if (b.hold_action) button.hold_action = b.hold_action;
